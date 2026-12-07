@@ -1,0 +1,6 @@
+{
+  "name": "SimpleMailer",
+  "description": "A clean SMTP relay dashboard built to send 1,000+ free emails per day with multi-relay pooling, recipient lists, templates, and delivery tracking.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
