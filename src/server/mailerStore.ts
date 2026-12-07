@@ -64,14 +64,13 @@ function buildInitialTemplates(): EmailTemplate[] {
       id: 'tpl-digest',
       name: 'Weekly Customer Digest',
       category: 'Newsletter',
-      subject: 'Your Weekly Digest — {{name}}',
+      subject: 'Your Weekly Update — {{name}}',
       htmlBody: `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #0f172a;">
-  <h2 style="margin: 0 0 12px; font-size: 20px;">Weekly Highlights</h2>
-  <p style="margin: 0 0 16px; line-height: 1.6; color: #334155;">Hello {{name}}, here is a quick summary of key updates curated for {{company}}.</p>
-  <p style="margin: 0 0 16px; line-height: 1.6; color: #334155;">Deliverability remained above 99% across all active relay pools this week with zero bounce spikes.</p>
-  <p style="margin: 0; font-size: 12px; color: #64748b;">You are receiving this because {{email}} is subscribed to Weekly Digest.</p>
+  <h2 style="margin: 0 0 12px; font-size: 20px;">Weekly Update</h2>
+  <p style="margin: 0 0 16px; line-height: 1.6; color: #334155;">Hello {{name}}, here is your latest update for {{company}}.</p>
+  <p style="margin: 0; font-size: 12px; color: #64748b;">Sent to {{email}}</p>
 </div>`,
-      textBody: `Hello {{name}},\n\nHere is your weekly summary for {{company}}. Deliverability remained above 99% across all active relay pools.\n\nRecipient: {{email}}`,
+      textBody: `Hello {{name}},\n\nHere is your latest update for {{company}}.\n\nSent to {{email}}`,
     },
     {
       id: 'tpl-receipt',
@@ -89,174 +88,11 @@ function buildInitialTemplates(): EmailTemplate[] {
 }
 
 function buildSeedState(now = new Date()): PersistedState {
-  const todayKey = formatUtcDayKey(now);
-
-  const relays: SmtpRelay[] = [
-    {
-      id: 'relay-sandbox',
-      name: 'Local Test Sandbox',
-      provider: 'Built-in Sandbox',
-      mode: 'sandbox',
-      host: 'sandbox.simplemailer.internal',
-      port: 587,
-      secure: false,
-      username: 'sandbox-relay',
-      fromEmail: 'hello@simplemailer.app',
-      fromName: 'SimpleMailer',
-      dailyLimit: 1000,
-      sentToday: 14,
-      enabled: true,
-      hasPassword: false,
-      lastVerifiedAt: now.toISOString(),
-    },
-    {
-      id: 'relay-brevo-template',
-      name: 'Brevo Free Tier (Add Credentials)',
-      provider: 'Brevo SMTP Relay',
-      mode: 'smtp',
-      host: 'smtp-relay.brevo.com',
-      port: 587,
-      secure: false,
-      username: '',
-      fromEmail: 'hello@yourdomain.com',
-      fromName: 'SimpleMailer',
-      dailyLimit: 300,
-      sentToday: 0,
-      enabled: false,
-      hasPassword: false,
-    },
-    {
-      id: 'relay-sendpulse-template',
-      name: 'SendPulse Free Tier (Add Credentials)',
-      provider: 'SendPulse SMTP',
-      mode: 'smtp',
-      host: 'smtp-pulse.com',
-      port: 465,
-      secure: true,
-      username: '',
-      fromEmail: 'hello@yourdomain.com',
-      fromName: 'SimpleMailer',
-      dailyLimit: 400,
-      sentToday: 0,
-      enabled: false,
-      hasPassword: false,
-    },
-  ];
-
-  const recipients: Recipient[] = [
-    {
-      id: 'rec-1',
-      email: 'claire.bennett@northwind.co',
-      name: 'Claire Bennett',
-      company: 'Northwind Labs',
-      listName: 'Product Launch',
-      status: 'subscribed',
-      createdAt: new Date(now.getTime() - 86400000 * 5).toISOString(),
-    },
-    {
-      id: 'rec-2',
-      email: 'marcus.hale@veridian.io',
-      name: 'Marcus Hale',
-      company: 'Veridian Systems',
-      listName: 'Product Launch',
-      status: 'subscribed',
-      createdAt: new Date(now.getTime() - 86400000 * 4).toISOString(),
-    },
-    {
-      id: 'rec-3',
-      email: 'priya.nair@kestrel.dev',
-      name: 'Priya Nair',
-      company: 'Kestrel Cloud',
-      listName: 'Beta Testers',
-      status: 'subscribed',
-      createdAt: new Date(now.getTime() - 86400000 * 3).toISOString(),
-    },
-    {
-      id: 'rec-4',
-      email: 'daniel.ortiz@meridian.org',
-      name: 'Daniel Ortiz',
-      company: 'Meridian Analytics',
-      listName: 'Weekly Digest',
-      status: 'subscribed',
-      createdAt: new Date(now.getTime() - 86400000 * 2).toISOString(),
-    },
-    {
-      id: 'rec-5',
-      email: 'hanna.lindqvist@alder.se',
-      name: 'Hanna Lindqvist',
-      company: 'Alder Robotics',
-      listName: 'Beta Testers',
-      status: 'subscribed',
-      createdAt: new Date(now.getTime() - 86400000).toISOString(),
-    },
-    {
-      id: 'rec-6',
-      email: 'tomas.novak@oakridge.com',
-      name: 'Tomas Novak',
-      company: 'Oakridge Financial',
-      listName: 'Weekly Digest',
-      status: 'subscribed',
-      createdAt: now.toISOString(),
-    },
-  ];
-
-  // Deterministic 7-day sample logs so charts and history are meaningful on first paint
-  const sampleDays = [
-    { offset: 6, count: 3, failed: 0 },
-    { offset: 5, count: 4, failed: 0 },
-    { offset: 4, count: 3, failed: 0 },
-    { offset: 3, count: 4, failed: 1 },
-    { offset: 2, count: 5, failed: 0 },
-    { offset: 1, count: 4, failed: 0 },
-    { offset: 0, count: 3, failed: 0 },
-  ];
-
-  const logs: DeliveryLog[] = [];
-  let seq = 1;
-  for (const day of sampleDays) {
-    const dayDate = new Date(
-      Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - day.offset, 14, 15, 0)
-    );
-    const totalToGenerate = Math.min(day.count, 3); // keep recent table crisp while daily series shows logs
-    for (let i = 0; i < totalToGenerate; i++) {
-      const rec = recipients[(seq + i) % recipients.length];
-      logs.push({
-        id: `log-seed-${seq++}`,
-        recipientEmail: rec.email,
-        recipientName: rec.name,
-        subject: day.offset === 0 ? 'December Release: Faster SMTP Pooling' : 'Weekly Highlights',
-        relayId: 'relay-sandbox',
-        relayName: 'Local Test Sandbox',
-        messageId: `<msg-${day.offset}-${i + 1}@simplemailer.internal>`,
-        status: 'sent',
-        mode: 'sandbox',
-        sentAt: new Date(dayDate.getTime() + i * 60000).toISOString(),
-      });
-    }
-    if (day.failed > 0 && day.offset > 0) {
-      logs.push({
-        id: `log-seed-${seq++}`,
-        recipientEmail: 'bounced-inbox@example.org',
-        recipientName: 'Bounced Recipient',
-        subject: 'Weekly Highlights',
-        relayId: 'relay-sandbox',
-        relayName: 'Local Test Sandbox',
-        messageId: `<msg-${day.offset}-err@simplemailer.internal>`,
-        status: 'failed',
-        mode: 'sandbox',
-        errorMessage: '550 5.1.1 User unknown in virtual mailbox table',
-        sentAt: new Date(dayDate.getTime() + 600000).toISOString(),
-      });
-    }
-  }
-
-  logs.sort((a, b) => b.sentAt.localeCompare(a.sentAt));
-
   return {
-    quotaDate: todayKey,
-    relays,
-    recipients,
-    logs,
+    quotaDate: formatUtcDayKey(now),
+    relays: [],
+    recipients: [],
+    logs: [],
     templates: buildInitialTemplates(),
   };
 }

@@ -164,10 +164,6 @@ async function startServer() {
 
   // Delete SMTP Relay
   app.delete('/api/relays/:id', (req, res) => {
-    const relays = mailerStore.getRelays();
-    if (relays.length <= 1) {
-      return res.status(400).json({ error: 'At least one relay must remain configured.' });
-    }
     const deleted = mailerStore.deleteRelay(req.params.id);
     if (!deleted) {
       return res.status(404).json({ error: 'Relay not found.' });

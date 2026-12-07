@@ -62,10 +62,14 @@ export function OverviewView({
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <p className="text-sm text-slate-500">Delivery Rate</p>
           <p className="mt-1.5 font-display text-2xl font-bold text-slate-900 tabular-nums">
-            {summary.deliveryRate}%
+            {summary.totalSentAllTime + summary.totalFailedAllTime > 0
+              ? `${summary.deliveryRate}%`
+              : '—'}
           </p>
           <p className="mt-2 text-xs text-slate-500 tabular-nums">
-            {summary.totalSentAllTime.toLocaleString()} sent · {summary.totalFailedAllTime.toLocaleString()} failed
+            {summary.totalSentAllTime + summary.totalFailedAllTime > 0
+              ? `${summary.totalSentAllTime.toLocaleString()} sent · ${summary.totalFailedAllTime.toLocaleString()} failed`
+              : 'No dispatches recorded yet'}
           </p>
         </div>
 
@@ -153,50 +157,66 @@ export function OverviewView({
               </button>
             </div>
 
-            <div className="divide-y divide-slate-100">
-              {relays.slice(0, 4).map((relay) => {
-                const pct =
-                  relay.dailyLimit > 0
-                    ? Math.min(100, Math.round((relay.sentToday / relay.dailyLimit) * 100))
-                    : 0;
-                return (
-                  <div key={relay.id} className="py-3 first:pt-1 last:pb-1">
-                    <div className="flex items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="text-sm font-medium text-slate-900 truncate">
-                          {relay.name}
-                        </p>
-                        <div className="flex items-center gap-2 text-xs text-slate-500">
-                          <span className="truncate">
-                            {relay.provider} · {relay.enabled ? 'Active' : 'Paused'}
-                          </span>
-                          {relay.mode === 'smtp' && !relay.hasPassword && (
-                            <button
-                              type="button"
-                              onClick={() => onConfigureRelay(relay.id)}
-                              className="text-blue-700 font-medium hover:underline whitespace-nowrap shrink-0"
-                            >
-                              Set password
-                            </button>
-                          )}
+            {relays.length === 0 ? (
+              <div className="py-8 text-center">
+                <p className="text-sm font-medium text-slate-900">No SMTP relays configured</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Add your SMTP host, username, and password to start sending emails.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('relays')}
+                  className="mt-4 px-4 py-2 rounded-lg bg-blue-700 text-white text-xs font-medium hover:bg-blue-800"
+                >
+                  Add SMTP Relay
+                </button>
+              </div>
+            ) : (
+              <div className="divide-y divide-slate-100">
+                {relays.slice(0, 4).map((relay) => {
+                  const pct =
+                    relay.dailyLimit > 0
+                      ? Math.min(100, Math.round((relay.sentToday / relay.dailyLimit) * 100))
+                      : 0;
+                  return (
+                    <div key={relay.id} className="py-3 first:pt-1 last:pb-1">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="text-sm font-medium text-slate-900 truncate">
+                            {relay.name}
+                          </p>
+                          <div className="flex items-center gap-2 text-xs text-slate-500">
+                            <span className="truncate">
+                              {relay.provider} · {relay.enabled ? 'Active' : 'Paused'}
+                            </span>
+                            {relay.mode === 'smtp' && !relay.hasPassword && (
+                              <button
+                                type="button"
+                                onClick={() => onConfigureRelay(relay.id)}
+                                className="text-blue-700 font-medium hover:underline whitespace-nowrap shrink-0"
+                              >
+                                Set password
+                              </button>
+                            )}
+                          </div>
                         </div>
+                        <span className="text-xs font-mono tabular-nums text-slate-700 shrink-0">
+                          {relay.sentToday} / {relay.dailyLimit.toLocaleString()}
+                        </span>
                       </div>
-                      <span className="text-xs font-mono tabular-nums text-slate-700 shrink-0">
-                        {relay.sentToday} / {relay.dailyLimit.toLocaleString()}
-                      </span>
+                      <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full ${
+                            relay.enabled ? 'bg-blue-700' : 'bg-slate-300'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="mt-2 h-1.5 w-full rounded-full bg-slate-100 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full ${
-                          relay.enabled ? 'bg-blue-700' : 'bg-slate-300'
-                        }`}
-                        style={{ width: `${pct}%` }}
-                      />
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
+                  );
+                })}
+              </div>
+            )}
           </div>
 
           <div className="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">

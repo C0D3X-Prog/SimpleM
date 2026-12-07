@@ -36,9 +36,9 @@ export function ComposeView({
   const [batchRaw, setBatchRaw] = useState('');
 
   // Sender & message fields
-  const [fromName, setFromName] = useState(defaultRelay?.fromName || 'SimpleMailer');
-  const [fromEmail, setFromEmail] = useState(defaultRelay?.fromEmail || 'hello@simplemailer.app');
-  const [subject, setSubject] = useState('Welcome to SimpleMailer, {{name}}');
+  const [fromName, setFromName] = useState(defaultRelay?.fromName || '');
+  const [fromEmail, setFromEmail] = useState(defaultRelay?.fromEmail || '');
+  const [subject, setSubject] = useState('');
   const [bodyMode, setBodyMode] = useState<'html' | 'text'>('html');
   const [htmlBody, setHtmlBody] = useState(
     `<div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 560px; margin: 0 auto; padding: 24px; color: #0f172a;">\n  <h2 style="margin: 0 0 12px; font-size: 20px;">Hello {{name}},</h2>\n  <p style="margin: 0 0 16px; line-height: 1.6; color: #334155;">Your email relay pool is active and ready to send up to 1,000+ free emails per day.</p>\n  <p style="margin: 0; font-size: 13px; color: #64748b;">Sent to {{email}} · {{company}}</p>\n</div>`
@@ -77,11 +77,11 @@ export function ComposeView({
 
   const previewTarget = useMemo(() => {
     if (sendMode === 'single') {
-      const email = singleEmail.trim() || 'alex@example.com';
+      const email = singleEmail.trim();
       return {
-        email,
-        name: singleName.trim() || email.split('@')[0] || 'Alex',
-        company: singleCompany.trim() || 'Northwind Labs',
+        email: email || 'recipient@yourdomain.com',
+        name: singleName.trim() || (email ? email.split('@')[0] : 'Recipient'),
+        company: singleCompany.trim() || 'Company',
       };
     }
     const first = resolvedBatchTargets[0];
@@ -89,12 +89,12 @@ export function ComposeView({
       ? {
           email: first.email,
           name: first.name || first.email.split('@')[0],
-          company: first.company || 'your team',
+          company: first.company || 'Company',
         }
       : {
-          email: 'subscriber@example.com',
-          name: 'Subscriber',
-          company: 'Acme Corp',
+          email: 'recipient@yourdomain.com',
+          name: 'Recipient',
+          company: 'Company',
         };
   }, [sendMode, singleEmail, singleName, singleCompany, resolvedBatchTargets]);
 
@@ -226,6 +226,13 @@ export function ComposeView({
             </button>
           </div>
         </div>
+
+        {activeRelays.length === 0 && (
+          <div role="alert" className="p-3.5 rounded-lg border border-amber-200 bg-amber-50 flex items-center gap-2.5 text-sm text-amber-900">
+            <AlertCircle className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
+            <span>No active SMTP relay is configured yet. Add an SMTP relay in the SMTP Relays tab before sending.</span>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -537,7 +544,7 @@ export function ComposeView({
 
         <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 space-y-1 text-xs">
           <p className="text-slate-600 truncate">
-            <span className="font-medium text-slate-700">From:</span> {fromName || 'SimpleMailer'} &lt;{fromEmail || 'hello@simplemailer.app'}&gt;
+            <span className="font-medium text-slate-700">From:</span> {fromName || 'Sender'} &lt;{fromEmail || 'sender@yourdomain.com'}&gt;
           </p>
           <p className="text-slate-600 truncate">
             <span className="font-medium text-slate-700">Subject:</span> {previewSubject || '(No subject)'}

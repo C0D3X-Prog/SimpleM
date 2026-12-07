@@ -427,8 +427,25 @@ export function RelaysView({
         </form>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        {relays.map((relay) => {
+      {relays.length === 0 && !showAddForm ? (
+        <div className="bg-white border border-slate-200 rounded-xl p-10 text-center">
+          <Server className="h-8 w-8 text-slate-300 mx-auto mb-2" aria-hidden="true" />
+          <p className="text-sm font-medium text-slate-900">No SMTP relays connected yet</p>
+          <p className="mt-1 text-sm text-slate-500 max-w-md mx-auto">
+            Add your SMTP relay credentials (Gmail App Password, Brevo, SendPulse, Mailjet, or custom SMTP) to start sending up to 1,000+ emails per day.
+          </p>
+          <button
+            type="button"
+            onClick={openAddForm}
+            className="mt-4 inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 text-white text-sm font-medium hover:bg-blue-800"
+          >
+            <Plus className="h-4 w-4" aria-hidden="true" />
+            <span>Add SMTP Relay</span>
+          </button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {relays.map((relay) => {
           const pct =
             relay.dailyLimit > 0
               ? Math.min(100, Math.round((relay.sentToday / relay.dailyLimit) * 100))
@@ -544,9 +561,8 @@ export function RelaysView({
                 <button
                   type="button"
                   onClick={() => handleDeleteRelay(relay)}
-                  disabled={relays.length <= 1}
                   aria-label={`Delete ${relay.name}`}
-                  className="p-1.5 rounded-md text-slate-400 hover:text-red-700 hover:bg-red-50 disabled:opacity-30 transition-colors"
+                  className="p-1.5 rounded-md text-slate-400 hover:text-red-700 hover:bg-red-50 transition-colors"
                 >
                   <Trash2 className="h-4 w-4" aria-hidden="true" />
                 </button>
@@ -554,7 +570,8 @@ export function RelaysView({
             </article>
           );
         })}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
